@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 582" width="920" height="582" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <style>
+    /* Base opacity 1 so non-animating renderers show the whole transcript; the keyframes hide each block until its reveal time where CSS animation runs. */
+    .blk { animation-duration: 22s; animation-iteration-count: infinite; animation-timing-function: linear; opacity: 1; }
+    .b1 { animation-name: b1; } .b2 { animation-name: b2; } .b3 { animation-name: b3; }
+    .b4 { animation-name: b4; } .b5 { animation-name: b5; } .b6 { animation-name: b6; }
+    @keyframes b1 { 0%,2%{opacity:0} 3%,100%{opacity:1} }
+    @keyframes b2 { 0%,16%{opacity:0} 18%,100%{opacity:1} }
+    @keyframes b3 { 0%,29%{opacity:0} 31%,100%{opacity:1} }
+    @keyframes b4 { 0%,44%{opacity:0} 46%,100%{opacity:1} }
+    @keyframes b5 { 0%,61%{opacity:0} 63%,100%{opacity:1} }
+    @keyframes b6 { 0%,79%{opacity:0} 81%,100%{opacity:1} }
+    .cursor { animation: blink 1.05s step-end infinite; }
+    @keyframes blink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+    text { font-size: 15px; }
+    .p { fill: #2FA877; } .c { fill: #ECE6D8; } .o { fill: #C9C3B5; }
+    .fresh { fill: #2FA877; } .warn { fill: #E6A638; }
+    .del { fill: #E5736B; } .add { fill: #6FCE9F; } .cmt { fill: #7E869A; }
+    .id { fill: #8FB4E8; }
+  </style>
+
+  <!-- window -->
+  <rect x="0" y="0" width="920" height="582" rx="16" fill="#0F1626"/>
+  <rect x="0" y="0" width="920" height="42" rx="16" fill="#16203A"/>
+  <rect x="0" y="26" width="920" height="16" fill="#16203A"/>
+  <circle cx="26" cy="21" r="6" fill="#E5736B"/>
+  <circle cx="48" cy="21" r="6" fill="#E6A638"/>
+  <circle cx="70" cy="21" r="6" fill="#2FA877"/>
+  <text x="460" y="26" text-anchor="middle" class="o" font-size="13">knowstone  ~/acme-payments</text>
+
+  <!-- body -->
+  <g transform="translate(26,0)">
+    <!-- b1: map -->
+    <g class="blk b1">
+      <text y="78"><tspan class="p">$ </tspan><tspan class="c">knowstone map</tspan></text>
+      <text y="101" class="o">  Mapped ~/acme-payments · 3 source files · 2 routes · 3 scripts</text>
+    </g>
+
+    <!-- b2: note -->
+    <g class="blk b2">
+      <text y="136"><tspan class="p">$ </tspan><tspan class="c">knowstone note "AcmePay 429 = permanent quota, not rate limiting;</tspan></text>
+      <text y="159" class="c">                 do not retry" --evidence src/acmepay.ts</text>
+      <text y="182" class="o">  Recorded <tspan class="id">[b6fe8fd]</tspan>, bound to 2 files. Status: <tspan class="fresh">FRESH</tspan></text>
+    </g>
+
+    <!-- b3: recall, fresh -->
+    <g class="blk b3">
+      <text y="217"><tspan class="p">$ </tspan><tspan class="c">knowstone recall</tspan></text>
+      <text y="240" class="fresh">  FRESH, safe to use (1):</text>
+      <text y="263" class="o">    <tspan class="id">[b6fe8fd]</tspan> AcmePay 429 = permanent quota, not rate limiting; do not retry</text>
+    </g>
+
+    <!-- b4: the code changes -->
+    <g class="blk b4">
+      <text y="298" class="cmt"># a week later, someone "fixes" the 429 path to retry...</text>
+      <text y="321" class="del">  -  return { ok: false, code: "quota_exhausted" }</text>
+      <text y="344" class="add">  +  await sleep(1000); return charge(token, cents)   // retry on 429</text>
+    </g>
+
+    <!-- b5: recall, withheld -->
+    <g class="blk b5">
+      <text y="379"><tspan class="p">$ </tspan><tspan class="c">knowstone recall</tspan></text>
+      <text y="402" class="o">  FRESH, safe to use (0):</text>
+      <text y="425" class="warn">  NEEDS RE-VERIFY (1):</text>
+      <text y="448" class="o">    <tspan class="id">[b6fe8fd]</tspan> AcmePay 429 = permanent quota, not rate limiting; do not retry</text>
+      <text y="471" class="warn">        STALE: evidence changed: src/acmepay.ts</text>
+    </g>
+  </g>
+
+  <!-- b6: takeaway bar -->
+  <g class="blk b6">
+    <rect x="16" y="502" width="888" height="56" rx="12" fill="#13261F" stroke="#2FA877" stroke-opacity="0.4"/>
+    <text x="36" y="536" font-size="15"><tspan class="fresh">✓ The code changed, so the stale fact was held back.</tspan><tspan class="o">  No stale memory served.</tspan></text>
+  </g>
+</svg>

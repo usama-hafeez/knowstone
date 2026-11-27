@@ -19,6 +19,13 @@ that is no longer true.
 - Built to work across languages and frameworks (PHP/Laravel, Node/TypeScript, Python,
   Go, and more), not tied to one stack.
 
+## See it work
+
+![Knowstone demo: record a verified finding, change the code it depends on, then watch Knowstone hold the now-stale fact back for re-verification instead of serving it](plugins/knowstone/assets/demo.svg)
+
+A replay of the real Knowstone CLI. Record a finding, edit the code it was bound to,
+and the finding is withheld as "needs re-verify" rather than served as fact.
+
 **Status: release candidate (not yet published publicly).** The freshness engine, storage,
 indexer, skills, session card, hardening and benchmark are all built and tested across Linux,
 macOS and Windows on Node 20 and 22. The trust guarantee is proven (0 stale serves; see
@@ -40,13 +47,15 @@ custom-claude-plugins/
 
 ## Install
 
-Not published yet. Once released, on Claude Code 2.1.275 or later:
+Not published yet. Once released, add the marketplace and install the plugin:
 
 ```
-/plugin install knowstone --marketplace usama-hafeez/knowstone
+/plugin marketplace add usama-hafeez/knowstone
+/plugin install knowstone@custom-claude-plugins
 ```
 
-(That GitHub repository is the marketplace you install from.)
+(`usama-hafeez/knowstone` is the GitHub repository you install from;
+`custom-claude-plugins` is the marketplace name it registers under.)
 
 ## Licence
 

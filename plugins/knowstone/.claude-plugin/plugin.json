@@ -6,6 +6,9 @@
     "name": "usama-hafeez"
   },
   "license": "MIT",
+  "homepage": "https://github.com/usama-hafeez/knowstone",
+  "repository": "https://github.com/usama-hafeez/knowstone",
+  "icon": "./assets/knowstone-icon-512.png",
   "keywords": ["memory", "cache", "codebase", "freshness", "verification", "provenance"],
   "network": {
     "hosts": []
