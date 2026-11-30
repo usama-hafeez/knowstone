@@ -1,6 +1,6 @@
 {
   "name": "knowstone",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first verified memory for Claude Code: project facts bound to the hash of the code they came from, withheld for re-verification when that code changes.",
   "license": "MIT",
   "author": "usama-hafeez",
