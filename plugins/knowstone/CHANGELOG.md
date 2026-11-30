@@ -4,9 +4,9 @@ All notable changes to Knowstone are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0] - 2026-11-30
 
-Release candidate for 0.1.0. Not yet published to a public marketplace.
+First public release.
 
 ### Added
 
@@ -28,6 +28,8 @@ Release candidate for 0.1.0. Not yet published to a public marketplace.
   the real Claude Code CLI. Result: **0 stale serves**; see `benchmarks/RESULTS.md`.
 - **Packaging** — the compiled `dist/` is shipped so a fresh install needs no build step; CI
   verifies it stays in sync with `src/`.
+- **Listing icon and demos** — a marketplace icon, plus two demos built from real output: an
+  animated CLI loop and a with/without "does it change the answer?" comparison.
 
 ### Claims
 

@@ -9,6 +9,11 @@ asks for re-verification** instead of letting Claude act on something that may n
 true. Still-current findings are placed into context automatically at the start of a
 session, so Claude has your verified knowledge without having to go looking for it.
 
+![Knowstone demo: record a verified finding, change the code it depends on, then watch Knowstone hold the now-stale fact back for re-verification instead of serving it](assets/demo.svg)
+
+A replay of the real Knowstone CLI. Record a finding, edit the code it was bound to, and the
+finding is withheld as "needs re-verify" rather than served as fact.
+
 It is deliberately:
 
 - **local-first** — no external services, no embedding API, no source code leaves your
@@ -28,6 +33,17 @@ That guarantee is the point of the tool, and it is tested (see
 **It is not** sold on a token-savings number. Any "saves X%" figure you have seen for tools
 like this is a hypothesis, not a measurement; Knowstone makes no such claim. If a saving is
 ever claimed here, it will trace to a run in `benchmarks/`.
+
+## Does it change Claude's answer?
+
+![Two real Claude Code sessions answering the same question. Without Knowstone, Claude reasons generically and suggests a retry path that is wrong for this API. With Knowstone's card in context, Claude cites the verified provider-specific finding and rules retries out as futile.](assets/demo-answer.svg)
+
+Two real headless Claude Code sessions: same question, same model, same repo, with the
+code left neutral so the answer cannot be read off the file. With the card in context,
+Claude cited the provider-specific finding and ruled retries out as futile. Without it,
+Claude reasoned generically and pointed toward a retry-with-backoff path that would be
+wrong for this API. When the bound code changes, the finding is withheld, so Claude
+falls back to the generic answer.
 
 ## How it works
 
@@ -52,9 +68,7 @@ ever claimed here, it will trace to a run in `benchmarks/`.
 
 ## Install
 
-> Not published to a public marketplace yet. This is a release candidate.
-
-Once published, on Claude Code 2.1.275 or later:
+On Claude Code 2.1.275 or later, add the marketplace and install:
 
 ```
 /plugin marketplace add usama-hafeez/knowstone

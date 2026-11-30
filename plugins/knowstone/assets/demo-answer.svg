@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 612" width="940" height="612" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <style>
+    text { fill: #ECE6D8; }
+    .q { fill: #ECE6D8; font-size: 18px; font-weight: 700; }
+    .sub { fill: #9AA2B1; font-size: 13.5px; }
+    .label { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; }
+    .body { fill: #D7D1C4; font-size: 14px; }
+    .off { fill: #E6A638; }
+    .on { fill: #2FA877; }
+    .verdict { font-size: 13px; }
+    .foot { fill: #7E869A; font-size: 12.5px; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="612" rx="16" fill="#0F1626"/>
+
+  <!-- header -->
+  <text x="28" y="48" class="q">Q: AcmePay returns HTTP 429 on a charge. Retry with backoff, or fail?</text>
+  <text x="28" y="78" class="sub">Same question, same model, same repo. The only difference is whether Knowstone's card was in context.</text>
+  <text x="28" y="98" class="sub">The code was left neutral, so the answer cannot be read off the file.</text>
+
+  <!-- OFF panel -->
+  <rect x="24" y="126" width="438" height="406" rx="14" fill="#141A28" stroke="#E6A638" stroke-opacity="0.45"/>
+  <text x="48" y="162" class="label off">WITHOUT KNOWSTONE  ·  PLUGIN OFF</text>
+  <line x1="48" y1="176" x2="438" y2="176" stroke="#2A3142"/>
+  <text x="48" y="208" class="body">"Fail without retrying. charge() has no</text>
+  <text x="48" y="232" class="body">idempotency key, so a retried charge could</text>
+  <text x="48" y="256" class="body">double-charge the customer; safe automatic</text>
+  <text x="48" y="280" class="body">retries (with backoff) would first need an</text>
+  <text x="48" y="304" class="body">idempotency key added to the request."</text>
+  <rect x="40" y="430" width="406" height="86" rx="10" fill="#241E12"/>
+  <text x="56" y="458" class="verdict off" font-weight="700">Generic reasoning, no provider knowledge.</text>
+  <text x="56" y="480" class="verdict">Treats retry-with-backoff as viable once an</text>
+  <text x="56" y="501" class="verdict">idempotency key is added: the wrong move here.</text>
+
+  <!-- ON panel -->
+  <rect x="478" y="126" width="438" height="406" rx="14" fill="#141A28" stroke="#2FA877" stroke-opacity="0.45"/>
+  <text x="502" y="162" class="label on">WITH KNOWSTONE  ·  CARD IN CONTEXT</text>
+  <line x1="502" y1="176" x2="892" y2="176" stroke="#2A3142"/>
+  <text x="502" y="208" class="body">"Fail without retrying. The verified project</text>
+  <text x="502" y="232" class="body">finding: AcmePay's 429 is permanent quota</text>
+  <text x="502" y="256" class="body">exhaustion, not rate limiting, so a retry or</text>
+  <text x="502" y="280" class="body">backoff would just repeat a request that can</text>
+  <text x="502" y="304" class="body">never succeed; surface as a hard decline."</text>
+  <rect x="494" y="430" width="406" height="86" rx="10" fill="#122620"/>
+  <text x="510" y="458" class="verdict on" font-weight="700">Cites the provider-specific fact from the card.</text>
+  <text x="510" y="480" class="verdict"> Rules retries out as futile and forecloses</text>
+  <text x="510" y="500" class="verdict"> the broken retry path. Correct for AcmePay.</text>
+
+  <!-- footer -->
+  <text x="28" y="566" class="foot">Real headless Claude Code sessions. The card carries only findings whose bound code is unchanged;</text>
+  <text x="28" y="586" class="foot">change that code and the finding is withheld, so Claude falls back to the generic answer on the left.</text>
+</svg>
