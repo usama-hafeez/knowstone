@@ -13,6 +13,22 @@ hard-won facts, and refuses to repeat them once the code they came from has chan
 > A replay of the real Knowstone CLI. Record a finding, edit the code it was bound to, and
 > the finding is withheld as "needs re-verify" rather than served as fact.
 
+## Contents
+
+- [The problem](#the-problem)
+- [What Knowstone does](#what-knowstone-does)
+- [How it works](#how-it-works)
+- [A worked example](#a-worked-example)
+- [What is worth recording](#what-is-worth-recording)
+- [Install](#install)
+- [Commands](#commands)
+- [Your data and privacy](#your-data-and-privacy)
+- [Scope and limitations](#scope-and-limitations)
+- [FAQ](#faq)
+- [Uninstall and forget](#uninstall-and-forget)
+- [What is proven, and what is not](#what-is-proven-and-what-is-not)
+- [Contributing](#contributing)
+
 ## The problem
 
 Claude Code is good at reading your codebase, but it does not remember what you and it
@@ -78,8 +94,78 @@ happens in model tokens.
    - **UNKNOWN**, Knowstone could not parse something (for example an unresolved import), so it
      says "go and look" rather than guess.
 
-Change any file in a finding's cone and its hash no longer matches, so the finding flips from
-FRESH to NEEDS RE-VERIFY automatically. Nothing to remember to invalidate.
+### The dependency cone
+
+When you record a finding you point it at the file or files that prove it (its *evidence*).
+Knowstone does not just hash those files; it follows their imports and hashes that whole set,
+the **dependency cone**. So a finding about a function that calls a helper is bound to both the
+function's file and the helper's, and it goes stale if *either* changes. (For TypeScript and
+JavaScript the import graph is followed; for other languages a finding currently binds to the
+named evidence file itself, see [Scope and limitations](#scope-and-limitations).)
+
+### The freshness check
+
+On every `recall` and every session card, Knowstone re-hashes each finding's cone and compares
+it to the hash stored when you recorded the finding. Same hash means **FRESH**. Any difference
+means the code moved, so the finding is withheld as **NEEDS RE-VERIFY**. There is no clock, no
+LLM, and nothing to invalidate by hand: freshness is purely "is the code this depends on
+byte-for-byte what it was when a human verified it?" That determinism is the whole point, it is
+why the guarantee can be tested and trusted.
+
+## A worked example
+
+```
+# once per project, build the index
+$ knowstone:map
+Mapped ~/acme-payments
+  3 source files (ts 3); 2 routes, 0 DB tables, 3 npm scripts
+
+# record something you just worked out, bound to the code that proves it
+$ knowstone:note "AcmePay returns 429 for permanent quota exhaustion, not rate limiting.
+                  Do not retry; surface as a hard decline." --evidence src/acmepay.ts
+Recorded finding [b6fe8fd] bound to 2 evidence file(s). Status: FRESH.
+
+# later, in any session, see what still holds
+$ knowstone:recall
+FRESH, safe to use (1):
+  [b6fe8fd] AcmePay returns 429 for permanent quota exhaustion, not rate limiting. ...
+
+# a teammate edits the file the finding was bound to...
+# now the same recall withholds it instead of serving it
+$ knowstone:recall
+FRESH, safe to use (0):
+NEEDS RE-VERIFY (1):
+  [b6fe8fd] AcmePay returns 429 for permanent quota exhaustion, not rate limiting. ...
+      STALE: evidence changed: src/acmepay.ts
+```
+
+From then on, every new session starts with the still-current findings already in context, so
+Claude has your verified knowledge without having to go looking for it. When you change the
+code behind a finding, it drops out of the card and shows up under "needs re-verify",
+waiting for you to confirm or replace it.
+
+## What is worth recording
+
+Knowstone earns its keep on knowledge that is expensive to re-derive, or impossible to read
+off the code at all. In testing, that is exactly where it changes an answer or saves real work;
+on facts a quick read already reveals, a capable agent finds them on its own.
+
+**Good findings:**
+
+- External facts the code cannot tell you: a provider's real behaviour, an API quirk, a
+  business rule.
+- Buried conclusions: a behaviour gated deep inside a large file, or a cross-file interaction
+  that takes a lot of reading to piece together.
+- "Looks wrong but is intentional" decisions, together with the reason.
+- A bug's root cause, bound to the code that caused it.
+
+**Less useful:**
+
+- Facts a quick read already reveals (a one-line constant, a rule the code comments itself).
+  Claude can derive those without help.
+
+Rule of thumb: if you would have to *explain* it to a new teammate rather than point at an
+obvious line, it is worth a note.
 
 ## Install
 
@@ -94,27 +180,6 @@ Requires Node.js 20 or later on your PATH (the skills and the card run small Nod
 There are no other runtime dependencies, and nothing is compiled on your machine, the plugin
 ships its built output.
 
-## Using it
-
-A typical loop:
-
-```
-# once per project, build the index
-knowstone:map
-
-# record something you just worked out, bound to the code that proves it
-knowstone:note "AcmePay returns 429 for permanent quota exhaustion, not rate limiting.
-                Do not retry; surface as a hard decline." --evidence src/acmepay.ts
-
-# later, in any session, see what still holds
-knowstone:recall
-```
-
-From then on, every new session starts with the still-current findings already in context, so
-Claude has your verified knowledge without having to go looking for it. When you change the
-code behind a finding, it drops out of the card and shows up under "needs re-verify" in
-`recall`, waiting for you to confirm or replace it.
-
 ## Commands
 
 | Command            | What it does                                                                        |
@@ -127,12 +192,61 @@ code behind a finding, it drops out of the card and shows up under "needs re-ver
 
 - **Local-first.** Knowstone makes no network calls and sends nothing to any external service.
   No embedding API, no cloud, no telemetry.
+- **No LLM.** Indexing and the freshness check are plain deterministic code. No model is
+  involved in deciding whether a finding is still valid.
 - **Read-only against your code.** It reads files to hash them and extract structure; it never
   writes to your project.
 - **Secret-safe.** Before storing any finding it runs a secret scan (entropy plus known key
   patterns plus `.env`/key filenames) and refuses to store anything that looks like a credential.
 - **Where it lives.** Findings are stored under your Claude config directory at `plugins/data/`
   (the value of `CLAUDE_PLUGIN_DATA`), keyed per project, as plain JSON you can inspect.
+
+## Scope and limitations
+
+Knowstone is deliberately small, and it helps to know where its edges are.
+
+- **It stores discrete findings, not a knowledge graph.** There are no embeddings, no vector
+  store, and no graph database. It will not answer "how does X connect to Y across the repo";
+  it answers "what have we verified, and is it still true?"
+- **Structure extraction is framework-oriented.** Routes, DB tables and scripts are detected for
+  a few stacks (PHP/Laravel, Express, NestJS, SQL and Laravel migrations). On plain procedural
+  code the structural map is thin, and the *findings* feature is where the value is.
+- **It currently indexes vendored code.** On a large legacy repo the map includes `vendor` and
+  similar library folders, so the structure summary can be noisy. Honouring `.gitignore` and
+  skipping dependency folders is a planned improvement.
+- **Findings are per project and per machine.** They do not sync across machines or teammates,
+  and they do not travel with a fresh clone.
+- **Cones are coarser outside TypeScript and JavaScript.** The import graph is followed for
+  TS/JS; for other languages a finding binds to the named evidence file only.
+
+## FAQ
+
+**Does my code leave my machine?** No. Knowstone makes no network calls at all, and uses no LLM
+or embedding API.
+
+**Does it use AI to decide what is stale?** No. Freshness is a deterministic content-hash
+comparison. The same inputs always give the same answer, which is what makes the guarantee
+testable.
+
+**Will it slow down my sessions?** `map` is a one-off (re-run it when the structure changes).
+The session card is a small piece of static text added once at session start.
+
+**What languages does it work with?** You can record a finding against any file. Automatic
+structure, route and schema extraction is tuned for a few stacks (see
+[Scope and limitations](#scope-and-limitations)), and import-graph cones are followed for
+TypeScript and JavaScript today.
+
+**What happens on a new machine or a fresh clone?** Findings are stored per machine, so you
+start fresh. Nothing is hidden inside the repo.
+
+**Does it ever update a finding automatically?** No, and that is deliberate. When the code
+changes it withholds the finding for a human to re-confirm, rather than guessing a new version
+that might be wrong.
+
+**How is this different from a code knowledge-graph tool?** Those auto-extract a structural map
+of your whole codebase so an agent can query it instead of grepping. Knowstone does a different
+job: it keeps a small set of human-verified conclusions and guarantees it will not serve one
+once its code has changed. A trust layer over what you have learned, not a map of the code.
 
 ## Uninstall and forget
 
