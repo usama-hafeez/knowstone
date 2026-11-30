@@ -72,7 +72,7 @@ On Claude Code 2.1.275 or later, add the marketplace and install:
 
 ```
 /plugin marketplace add usama-hafeez/knowstone
-/plugin install knowstone@custom-claude-plugins
+/plugin install knowstone@knowstone
 ```
 
 Requires Node.js 20 or later on your PATH (the skills and the session card run small Node
@@ -93,7 +93,7 @@ the plugin ships its built output.
 ## Uninstall and forget
 
 ```
-/plugin uninstall knowstone@custom-claude-plugins
+/plugin uninstall knowstone@knowstone
 ```
 
 Uninstalling stops the plugin but leaves your recorded findings on disk. To **forget**

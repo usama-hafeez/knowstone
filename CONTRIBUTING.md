@@ -1,6 +1,13 @@
 # Contributing
 
-Thanks for your interest in Knowstone.
+Thanks for your interest in Knowstone. Issues, ideas, questions and pull requests are all
+welcome.
+
+- **Bugs:** open an [issue](https://github.com/usama-hafeez/knowstone/issues).
+- **Ideas and questions:** start a [discussion](https://github.com/usama-hafeez/knowstone/discussions).
+- **Changes:** open a pull request (see Development below).
+
+By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ## Ground rules
 
@@ -26,8 +33,12 @@ npm test
 ```
 
 Before opening a PR: `npm run typecheck && npm run lint && npm run format:check && npm test`
-must pass, and `claude plugin validate ./plugins/knowstone` should pass (an icon warning is
-fine until release).
+must pass, and `claude plugin validate .` should pass.
+
+**The one rule that trips people up:** the compiled `dist/` is committed, because Claude Code
+installs a plugin by copying the repo and does not run a build step. After any change under
+`src/`, run `npm run build` and commit the updated `dist/`. CI fails if `dist/` drifts from
+`src/`.
 
 ## Commits & PRs
 
