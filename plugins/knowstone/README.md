@@ -68,9 +68,7 @@ falls back to the generic answer.
 
 ## Install
 
-> Not published to a public marketplace yet. This is a release candidate.
-
-Once published, on Claude Code 2.1.275 or later:
+On Claude Code 2.1.275 or later, add the marketplace and install:
 
 ```
 /plugin marketplace add usama-hafeez/knowstone

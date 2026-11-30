@@ -26,7 +26,16 @@ that is no longer true.
 A replay of the real Knowstone CLI. Record a finding, edit the code it was bound to,
 and the finding is withheld as "needs re-verify" rather than served as fact.
 
-**Status: release candidate (not yet published publicly).** The freshness engine, storage,
+### Does it change Claude's answer?
+
+![Two real Claude Code sessions answering the same question. Without Knowstone, Claude reasons generically toward a retry path that is wrong for this API. With Knowstone's card in context, Claude cites the verified provider-specific finding and rules a retry out as futile.](plugins/knowstone/assets/demo-answer.svg)
+
+Two real Claude Code sessions: same question, same model, same repo, with the code left
+neutral so the answer cannot be read off the file. With the card in context, Claude cited
+the verified provider-specific finding and ruled a retry out as futile; without it, it
+reasoned generically toward a retry path that would be wrong for that API.
+
+**Status: v0.1.0, installable now from this marketplace.** The freshness engine, storage,
 indexer, skills, session card, hardening and benchmark are all built and tested across Linux,
 macOS and Windows on Node 20 and 22. The trust guarantee is proven (0 stale serves; see
 [`plugins/knowstone/benchmarks/RESULTS.md`](./plugins/knowstone/benchmarks/RESULTS.md)). The
@@ -47,7 +56,7 @@ custom-claude-plugins/
 
 ## Install
 
-Not published yet. Once released, add the marketplace and install the plugin:
+On Claude Code 2.1.275 or later, add the marketplace and install the plugin:
 
 ```
 /plugin marketplace add usama-hafeez/knowstone
