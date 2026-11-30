@@ -1,6 +1,6 @@
 {
-  "name": "custom-claude-plugins",
-  "description": "A small marketplace of Claude Code plugins by usama-hafeez.",
+  "name": "knowstone",
+  "description": "Knowstone: local-first verified memory for Claude Code.",
   "owner": {
     "name": "usama-hafeez"
   },

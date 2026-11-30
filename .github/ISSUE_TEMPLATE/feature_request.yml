@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest an idea or improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. If you just want to discuss or ask a question rather than propose
+        a concrete change, a [discussion](https://github.com/usama-hafeez/knowstone/discussions)
+        is often a better fit.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: The situation you are in and why the current behaviour falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: Your proposed change or feature.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Other approaches, and why this one is better.
+    validations:
+      required: false
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Fit with Knowstone's principles
+      description: Knowstone is local-first and correctness-first. Please confirm the idea fits.
+      options:
+        - label: This does not require sending source code off the machine on the core path
+        - label: This does not weaken the "never serve a stale finding" guarantee

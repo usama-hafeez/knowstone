@@ -1,0 +1,61 @@
+name: Bug report
+description: Something is broken or behaving wrongly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. If this is about Knowstone serving a finding that was
+        actually stale (its code had changed), please say so clearly: that is the one thing
+        Knowstone promises never to do, so we treat it as high priority.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see, and what did you expect instead?
+      placeholder: Knowstone showed finding X as fresh, but the file it is bound to had changed.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of commands or actions that shows the problem.
+      placeholder: |
+        1. knowstone:map
+        2. knowstone:note "..." --evidence src/foo.ts
+        3. edit src/foo.ts
+        4. knowstone:recall  ->  still shows FRESH (expected NEEDS RE-VERIFY)
+    validations:
+      required: true
+  - type: input
+    id: cc-version
+    attributes:
+      label: Claude Code version
+      placeholder: "2.1.332 (run: claude --version)"
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: "v20.x or v22.x (run: node -v)"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Logs, screenshots, or notes. Please do not paste secrets or private code.
+    validations:
+      required: false

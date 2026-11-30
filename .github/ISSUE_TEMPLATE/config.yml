@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea (Discussions)
+    url: https://github.com/usama-hafeez/knowstone/discussions
+    about: Ask a question, share an idea, or talk through an approach before filing an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/usama-hafeez/knowstone/security/policy
+    about: Please report vulnerabilities privately, not as a public issue. See SECURITY.md.
