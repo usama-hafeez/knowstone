@@ -75,7 +75,9 @@ happens in model tokens.
 
 1. **`knowstone:map`** indexes the repo once into a small local cache: structure, routes
    (PHP/Laravel, Express, NestJS), DB tables (SQL and Laravel migrations) and npm scripts.
-   It is read-only; it never writes to your project.
+   It is read-only; it never writes to your project. It skips the folders your repo already
+   ignores (directory entries in the root `.gitignore` and an optional `.knowstoneignore`), plus
+   `node_modules`, `vendor` and the like, so vendored libraries stay out of the index.
 
 2. **`knowstone:note`** records a verified finding and binds it to the **dependency cone** of
    the files it came from: those files *and the files they import*. Knowstone hashes that whole
@@ -211,9 +213,10 @@ Knowstone is deliberately small, and it helps to know where its edges are.
 - **Structure extraction is framework-oriented.** Routes, DB tables and scripts are detected for
   a few stacks (PHP/Laravel, Express, NestJS, SQL and Laravel migrations). On plain procedural
   code the structural map is thin, and the *findings* feature is where the value is.
-- **It currently indexes vendored code.** On a large legacy repo the map includes `vendor` and
-  similar library folders, so the structure summary can be noisy. Honouring `.gitignore` and
-  skipping dependency folders is a planned improvement.
+- **It honours the root `.gitignore`, but not everything git does.** The map skips directory
+  entries from the root `.gitignore` and `.knowstoneignore` (which keeps vendored and
+  dependency folders out), but it does not read nested `.gitignore` files or apply file-level
+  patterns.
 - **Findings are per project and per machine.** They do not sync across machines or teammates,
   and they do not travel with a fresh clone.
 - **Cones are coarser outside TypeScript and JavaScript.** The import graph is followed for

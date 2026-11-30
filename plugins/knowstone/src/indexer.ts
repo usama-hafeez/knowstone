@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildImportGraph, detectLanguage, type ImportGraph } from "./imports.js";
+import { loadIgnoreMatcher } from "./gitignore.js";
 
 /** Directory names that are noise in almost every project and are always skipped. */
 const DEFAULT_IGNORE_DIRS = new Set([
@@ -40,6 +41,13 @@ export interface ListOptions {
   maxFileBytes?: number;
   /** Maximum number of files to collect (default DEFAULT_MAX_FILES). Keeps huge repos cheap. */
   maxFiles?: number;
+  /**
+   * Honour the repo root's .gitignore / .knowstoneignore directory entries during the
+   * walk (default true). This keeps vendored and dependency folders a repo already
+   * ignores out of the index, even when they are named ad-hoc rather than "vendor".
+   * Set false to walk every directory regardless.
+   */
+  respectGitignore?: boolean;
 }
 
 /** A source-file walk result: the files plus whether the file cap was reached. */
@@ -60,14 +68,16 @@ export interface WalkResult {
  * (ts/js/php/py/go), sorted, together with whether the file cap was reached.
  * Hidden directories (names starting with ".") and the default noise directories
  * are skipped, symlinks are not followed, files larger than maxFileBytes are
- * omitted, and collection stops once maxFiles files have been gathered. Note:
- * .gitignore is not honoured yet (a known limitation).
+ * omitted, and collection stops once maxFiles files have been gathered. Directory
+ * entries in the repo root's .gitignore / .knowstoneignore are also skipped unless
+ * respectGitignore is false.
  */
 export function walkSourceFiles(root: string, options: ListOptions = {}): WalkResult {
   const ignore = new Set(DEFAULT_IGNORE_DIRS);
   for (const dir of options.ignoreDirs ?? []) ignore.add(dir);
   const maxBytes = options.maxFileBytes ?? 2 * 1024 * 1024;
   const maxFiles = options.maxFiles ?? DEFAULT_MAX_FILES;
+  const matcher = options.respectGitignore === false ? null : loadIgnoreMatcher(root);
 
   const out: string[] = [];
   let truncated = false;
@@ -94,7 +104,7 @@ export function walkSourceFiles(root: string, options: ListOptions = {}): WalkRe
       const relPath = relDir === "" ? name : `${relDir}/${name}`;
 
       if (entry.isDirectory()) {
-        if (name.startsWith(".") || ignore.has(name)) continue;
+        if (name.startsWith(".") || ignore.has(name) || matcher?.ignoresDir(relPath)) continue;
         walk(path.join(absDir, name), relPath);
         continue;
       }
