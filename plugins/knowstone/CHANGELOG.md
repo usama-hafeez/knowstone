@@ -6,6 +6,8 @@ All notable changes to Knowstone are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
 ### Changed
 
 - **`knowstone:map` now honours `.gitignore`.** The indexer skips the directory entries in the
@@ -15,6 +17,12 @@ All notable changes to Knowstone are recorded here. The format follows
   leaving the application's own source. The match is deliberately conservative (directory
   entries only, no nested `.gitignore`, no file-level patterns) so it never drops real source;
   pass `respectGitignore: false` to restore the old walk.
+
+### Notes
+
+- The internal engine version (`KNOWSTONE_VERSION`) stays at `0.1.0`. This release does not
+  change how a finding's code is hashed or compared, so findings recorded under 0.1.0 stay
+  valid and are not forced to re-verify after upgrading.
 
 ## [0.1.0] - 2026-11-30
 
