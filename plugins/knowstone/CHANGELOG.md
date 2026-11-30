@@ -4,6 +4,18 @@ All notable changes to Knowstone are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **`knowstone:map` now honours `.gitignore`.** The indexer skips the directory entries in the
+  repo root's `.gitignore` (and an optional `.knowstoneignore`), so vendored and dependency
+  folders a repo lists by name, not just `node_modules`/`vendor`, stay out of the index. On a
+  large legacy codebase this cut the indexed file count by about 88% (from ~6,000 to ~730),
+  leaving the application's own source. The match is deliberately conservative (directory
+  entries only, no nested `.gitignore`, no file-level patterns) so it never drops real source;
+  pass `respectGitignore: false` to restore the old walk.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.

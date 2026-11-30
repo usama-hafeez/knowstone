@@ -56,6 +56,29 @@ describe("listSourceFiles", () => {
     expect(files).not.toContain("src/nested/c.ts");
     expect(files).toContain("src/generated.ts");
   });
+
+  it("honours .gitignore directory entries, including ad-hoc vendored names", () => {
+    const root = makeRepo();
+    // A legacy repo lists its vendored libraries by name, not under "vendor/".
+    writeFileSync(join(root, ".gitignore"), "googleapi/\n/legacy\n", "utf8");
+    mkdirSync(join(root, "googleapi"), { recursive: true });
+    writeFileSync(join(root, "googleapi", "client.ts"), "export const x = 1;\n", "utf8");
+    mkdirSync(join(root, "legacy"), { recursive: true });
+    writeFileSync(join(root, "legacy", "old.ts"), "export const y = 2;\n", "utf8");
+    const files = listSourceFiles(root);
+    expect(files).not.toContain("googleapi/client.ts");
+    expect(files).not.toContain("legacy/old.ts");
+    expect(files).toContain("src/a.ts"); // real source is untouched
+  });
+
+  it("can be told to ignore .gitignore with respectGitignore:false", () => {
+    const root = makeRepo();
+    writeFileSync(join(root, ".gitignore"), "googleapi/\n", "utf8");
+    mkdirSync(join(root, "googleapi"), { recursive: true });
+    writeFileSync(join(root, "googleapi", "client.ts"), "export const x = 1;\n", "utf8");
+    const files = listSourceFiles(root, { respectGitignore: false });
+    expect(files).toContain("googleapi/client.ts");
+  });
 });
 
 describe("buildIndex", () => {
